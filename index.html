@@ -622,6 +622,18 @@
 .card{position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--orange),#f5b93f);opacity:0;transition:opacity .25s ease}
 .card:hover::before{opacity:1}
+
+/* ── Free Fire Tools (top of homepage) ── */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.tools-grid{grid-template-columns:1fr}}
+.tool-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;display:flex;flex-direction:column;gap:12px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.tool-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--orange),#f5b93f);opacity:0;transition:opacity .25s ease}
+.tool-card:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 18px 36px rgba(232,90,12,.30),0 0 0 1px rgba(245,185,63,.25)}
+.tool-card:hover::before{opacity:1}
+.tool-tag{align-self:flex-start;background:var(--orange);color:#fff;font-weight:800;font-size:11.5px;padding:7px 11px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.tool-card h3{font-family:"Rajdhani",sans-serif;font-size:26px;line-height:1;margin:0;text-transform:uppercase}
+.tool-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.tool-card .btn{align-self:flex-start;margin-top:6px}
 h2{position:relative}
 h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--orange),#f5b93f);margin-top:12px}
 .btn-p,.btn-g,.btn-primary,.btn-ghost,.gen-generate,.share-btn,.btn-gold,.btn-dark{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
@@ -761,6 +773,28 @@ h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;back
       
     </div>
   </div>
+
+  <!-- FREE FIRE TOOLS -->
+  <section id="tools" class="wrap reveal" style="padding-top:36px" aria-labelledby="tools-title">
+    <div class="sec-head">
+      <div><span class="sec-num">01 — Free Fire Tools</span><h2 id="tools-title">Free Fire <em>Tools</em></h2></div>
+      <p>Two free tools, right at the top — generate your perfect sensitivity or a stylish nickname in seconds.</p>
+    </div>
+    <div class="tools-grid">
+      <article class="tool-card">
+        <span class="tool-tag">30 Phones · Free</span>
+        <h3>Sensitivity Generator</h3>
+        <p>Generate the best Free Fire sensitivity for your phone — 30 models, Balanced, Rusher and Sniper playstyles, plus the right DPI and fire button size.</p>
+        <a class="btn btn-primary" href="sensitivity.html">Generate Sensitivity →</a>
+      </article>
+      <article class="tool-card">
+        <span class="tool-tag">32 Styles · Free</span>
+        <h3>Nickname Generator</h3>
+        <p>Create stylish Free Fire nicknames in 32 fonts — gaming, fancy, cute and symbol styles, with decorations and an invisible space.</p>
+        <a class="btn btn-primary" href="nicknames.html">Generate Nickname →</a>
+      </article>
+    </div>
+  </section>
 
   <!-- SALE BANNER — 50% OFF -->
   <div class="wrap sale-wrap reveal" role="region" aria-label="50 percent off sale on YouTube Thumbnail Design gig">
