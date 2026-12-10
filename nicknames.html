@@ -110,6 +110,36 @@ footer{margin-top:64px;background:var(--dark);color:var(--dark-ink)}footer a{col
 .faq-a{display:none;padding:0 18px 16px;color:var(--muted);font-size:14.5px;line-height:1.65}
 .faq-item.open .faq-a{display:block}
 .disclaimer{font-size:12.5px;color:var(--dark-muted);text-align:center;padding:0 0 8px}
+
+/* ── Visual excitement pack · 2026-12-10 ── */
+@keyframes mx-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mx-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes mx-glow{0%,100%{opacity:.5}50%{opacity:.85}}
+@keyframes mx-pulse-ring{0%{box-shadow:0 10px 22px rgba(232,90,12,.26),0 0 0 0 rgba(232,90,12,.45)}70%{box-shadow:0 10px 22px rgba(232,90,12,.26),0 0 0 14px rgba(232,90,12,0)}100%{box-shadow:0 10px 22px rgba(232,90,12,.26),0 0 0 0 rgba(232,90,12,0)}}
+@keyframes mx-shine{to{background-position:200% center}}
+.card,.pf,.post,.tier,.gig{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover,.pf:hover,.post:hover,.tier:hover,.gig:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 18px 36px rgba(15,18,25,.14)}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--orange),#f5b93f);opacity:0;transition:opacity .25s ease}
+.card:hover::before{opacity:1}
+h2{position:relative}
+h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--orange),#f5b93f);margin-top:12px}
+.btn-p,.btn-g,.btn-primary,.btn-ghost,.gen-generate,.share-btn,.btn-gold,.btn-dark{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+.btn-p:hover,.btn-primary:hover,.gen-generate:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(232,90,12,.32)}
+.btn-g:hover,.btn-ghost:hover{transform:translateY(-2px)}
+
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ── Nickname cards pop ── */
+.nick-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.nick-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(15,18,25,.16)}
+.tab-btn,.deco-btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.tab-btn:hover,.deco-btn:hover{transform:translateY(-2px)}
+.gen{border:1px solid rgba(245,185,63,.35)}
+.stat{transition:transform .2s ease}
+.stat:hover{transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -552,5 +582,6 @@ generate();
 window.__nickTest={STYLES:STYLES,PRESETS:PRESETS,SYMBOLS:SYMBOLS,TRENDING:TRENDING,DECORATIONS:DECORATIONS,countLen:countLen,applyInvisible:applyInvisible,decorate:decorate,randomIdeas:randomIdeas,generate:generate,getShown:function(){return shownTexts.slice();},getActiveDeco:function(){return activeDeco;},INVIS:INVIS};
 })();
 </script>
+<script>(function(){var els=document.querySelectorAll('main section,main .card,main .panel,main .note,main .pf,main .post,main .gig,main .tier');if(!els.length)return;var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=((i%3)*70)+'ms';});if(reduce||!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.06});els.forEach(function(el){io.observe(el);});})();</script>
 </body>
 </html>
