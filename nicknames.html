@@ -87,6 +87,10 @@ footer{margin-top:64px;background:var(--dark);color:var(--dark-ink)}footer a{col
 .copy-all-btn.copied{background:#0f7a4a;border-color:#0f7a4a;color:#fff}
 .nick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
 @media(max-width:760px){.nick-grid{grid-template-columns:repeat(2,1fr)}}
+.show-more-row{display:flex;justify-content:center;margin-top:18px}
+.show-more-btn{min-height:52px;border-radius:12px;border:1px solid var(--orange);background:var(--orange);color:#fff;padding:12px 26px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.show-more-btn:hover{background:#ff6b1a}
+@media(max-width:760px){#nick-results{grid-template-columns:repeat(2,1fr)}#nick-results .nick-card-text{font-size:23px}}
 .nick-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px 14px;min-height:150px;cursor:pointer;box-shadow:var(--shadow);text-align:center}
 .nick-card:hover{border-color:var(--orange)}
 .nick-card.copied{border-color:#0f7a4a}
@@ -197,6 +201,7 @@ h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;back
 </div>
 <div class="copyall-row"><button type="button" id="copy-all" class="copy-all-btn">⧉ COPY ALL</button></div>
 <div id="nick-results" class="nick-grid"></div>
+<div class="show-more-row"><button type="button" id="show-more" class="show-more-btn">Show More Styles</button></div>
 <p class="styles-count" id="styles-count"></p>
 <p class="grid-tip">Tip: tap any card to copy, then paste it in Free Fire under Profile → Edit icon → Name.</p>
 </div></section>
@@ -660,35 +665,55 @@ setTimeout(function(){card.classList.remove("copied");},1500);
 return card;
 }
 var shownTexts=[];
-function generate(){
+var currentItems=[];
+var visibleCount=12;
+var PAGE_SIZE=12;
+function buildItems(){
 var name=$("nick-input").value.trim()||"FARAZ";
-var list=$("nick-results");
-list.innerHTML="";
-shownTexts=[];
+var items=[];
 if(activeGroup==="trending"){
 TRENDING.forEach(function(item){
 if(styleQuery&&item.toLowerCase().indexOf(styleQuery)<0) return;
-var text=applyInvisible(decorate(item));
-list.appendChild(makeCard(text,"Trending Pick"));
-shownTexts.push(text);
+items.push({text:applyInvisible(decorate(item)),name:"Trending Pick"});
 });
 }else{
 STYLES.forEach(function(st){
 if(activeGroup!=="all"&&st.group!==activeGroup) return;
 if(styleQuery&&st.name.toLowerCase().indexOf(styleQuery)<0) return;
-var text=applyInvisible(decorate(st.fn(name)));
-list.appendChild(makeCard(text,st.name));
-shownTexts.push(text);
+items.push({text:applyInvisible(decorate(st.fn(name))),name:st.name});
 });
 }
+return items;
+}
+function renderGrid(){
+var list=$("nick-results");
+list.innerHTML="";
+var slice=currentItems.slice(0,visibleCount);
+slice.forEach(function(it){list.appendChild(makeCard(it.text,it.name));});
+shownTexts=currentItems.map(function(it){return it.text;});
 var countEl=$("styles-count");
-if(countEl) countEl.textContent=shownTexts.length+" styles ready";
+if(countEl) countEl.textContent=currentItems.length+" styles ready";
+var btn=$("show-more");
+if(btn){
+var remaining=currentItems.length-visibleCount;
+if(remaining>0){btn.style.display="";btn.textContent="Show More Styles ("+remaining+" left)";}
+else{btn.style.display="none";}
+}
 var hintEl=$("style-search-hint");
 if(hintEl){
-if(shownTexts.length===0&&styleQuery){hintEl.hidden=false;hintEl.textContent="No style found for \""+styleQuery+"\" — try another style name.";}
+if(currentItems.length===0&&styleQuery){hintEl.hidden=false;hintEl.textContent="No style found for \""+styleQuery+"\" — try another style name.";}
 else{hintEl.hidden=true;}
 }
-return shownTexts.length;
+return currentItems.length;
+}
+function generate(){
+visibleCount=PAGE_SIZE;
+currentItems=buildItems();
+return renderGrid();
+}
+function showMore(){
+visibleCount+=PAGE_SIZE;
+return renderGrid();
 }
 function randomIdeas(){
 var pool=PRESETS.slice();
@@ -755,6 +780,7 @@ $("copy-all").addEventListener("click",function(){
 if(!shownTexts.length) generate();
 copyText(shownTexts.join("\n"),$("copy-all"));
 });
+$("show-more").addEventListener("click",function(){showMore();});
 document.querySelectorAll(".faq-q").forEach(function(q){
 q.addEventListener("click",function(){
 q.parentElement.classList.toggle("open");
@@ -793,7 +819,7 @@ fillIdeaList("guild-list",GUILD);
 fillSymbolGrid();
 randomIdeas();
 generate();
-window.__nickTest={STYLES:STYLES,PRESETS:PRESETS,SYMBOLS:SYMBOLS,TRENDING:TRENDING,DECORATIONS:DECORATIONS,countLen:countLen,applyInvisible:applyInvisible,decorate:decorate,randomIdeas:randomIdeas,generate:generate,getShown:function(){return shownTexts.slice();},getStyleQuery:function(){return styleQuery;},setStyleQuery:function(q){styleQuery=(q||"").toLowerCase();generate();},jumpToFirstStyle:jumpToFirstStyle,getActiveDeco:function(){return activeDeco;},INVIS:INVIS};
+window.__nickTest={STYLES:STYLES,PRESETS:PRESETS,SYMBOLS:SYMBOLS,TRENDING:TRENDING,DECORATIONS:DECORATIONS,countLen:countLen,applyInvisible:applyInvisible,decorate:decorate,randomIdeas:randomIdeas,generate:generate,showMore:showMore,getVisibleCount:function(){return visibleCount;},getTotal:function(){return currentItems.length;},getShown:function(){return shownTexts.slice();},getStyleQuery:function(){return styleQuery;},setStyleQuery:function(q){styleQuery=(q||"").toLowerCase();generate();},jumpToFirstStyle:jumpToFirstStyle,getActiveDeco:function(){return activeDeco;},INVIS:INVIS};
 })();
 </script>
 <script>(function(){var els=document.querySelectorAll('main section,main .card,main .panel,main .note,main .pf,main .post,main .gig,main .tier');if(!els.length)return;var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=((i%3)*70)+'ms';});if(reduce||!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.06});els.forEach(function(el){io.observe(el);});})();</script>
