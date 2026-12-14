@@ -183,6 +183,8 @@ h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;back
 <button type="button" id="gen-go" class="gen-go" aria-label="Search and select phone">→</button>
 </div>
 <p id="gen-selected" class="gen-selected"></p>
+<button type="button" id="gen-detect" class="gen-back" style="margin-top:10px">📱 Detect My Phone Automatically</button>
+<p id="gen-detect-msg" class="gen-selected" style="color:var(--dark-muted)"></p>
 <label>2 · Or pick your phone</label>
 <div id="gen-picker" class="gen-brands"></div>
 <label>3 · Choose your play style</label>
@@ -233,6 +235,11 @@ h2::after{content:"";display:block;width:64px;height:4px;border-radius:99px;back
 <li><b>4 · Practise the drag</b> — test in the Training Ground for 10–15 minutes and adjust 5 points at a time.</li>
 </ol>
 <button type="button" id="gen-copy" class="gen-copy">📋 Copy Settings</button>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+<a id="gen-share-wa" class="share-btn wa" style="flex:1;justify-content:center" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+<button type="button" id="gen-share" class="share-btn" style="flex:1;justify-content:center">Share Settings</button>
+</div>
+<p id="gen-saved" class="gen-note"></p>
 <p id="gen-note" class="gen-note"></p>
 </div>
 </div></section>
@@ -1489,8 +1496,64 @@ box.appendChild(s); box.appendChild(b); grid.appendChild(box);
 });
 $("gen-note").textContent=NOTES[style]+" These are recommended starting points — test them in the Training Ground and adjust 5 points at a time.";
 var cb=$("gen-copy"); cb.textContent="📋 Copy Settings";
+try{localStorage.setItem("munna-sens",JSON.stringify({phone:selected.name,style:style,ram:ramSel,refresh:refreshSel,fingers:fingerSel}));}catch(e){}
+$("gen-saved").textContent="✓ Your settings are saved on this phone — they will be here when you come back.";
+$("gen-share-wa").href="https://wa.me/?text="+encodeURIComponent(shareText());
 res.classList.add("show");
 res.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function shareText(){
+if(!selected||!lastVals) return "Free Fire sensitivity settings by MUNNA OFFICIAL: https://munnaofficial.duckdns.org/sensitivity.html";
+var lines=["🎯 My Free Fire Sensitivity — "+selected.name+" ("+STYLE_LABELS[style]+")"];
+LABELS.forEach(function(l,i){lines.push(l+": "+lastVals[i]);});
+lines.push("Fire Button: "+fireButton()+"% · DPI: "+dpiFor(selected));
+lines.push("Get yours free 👉 https://munnaofficial.duckdns.org/sensitivity.html");
+return lines.join("\n");
+}
+function detectPhone(){
+var msg=$("gen-detect-msg");
+msg.textContent="Detecting your phone…";
+function finish(model){
+if(!model){msg.textContent="Your browser hid the phone model. Please type your phone name in the search box above.";return;}
+var m=model.toLowerCase(),best=null,bestScore=0;
+PHONES.forEach(function(p){
+var words=p.name.toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>1;});
+var score=0;
+words.forEach(function(w){if(m.indexOf(w)>-1)score++;});
+if(score>bestScore){bestScore=score;best=p;}
+});
+if(best&&bestScore>=2){
+selectPhone(best.name);
+msg.textContent="✓ Detected: "+model+" — matched to "+best.name+". Now pick your play style and tap Generate.";
+}else{
+msg.textContent="Detected model: "+model+" — it is not in our list yet. Type a similar phone name in the search box above.";
+$("gen-search").focus();
+}
+}
+if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+navigator.userAgentData.getHighEntropyValues(["model"]).then(function(d){finish(d.model||"");},function(){finish("");});
+}else{
+var ua=navigator.userAgent||"";
+var mm=ua.match(/\(([^)]+)\)/);
+finish(mm?mm[1].split(";").pop().trim():"");
+}
+}
+function restoreSaved(){
+try{
+var raw=localStorage.getItem("munna-sens");
+if(!raw) return;
+var s=JSON.parse(raw);
+if(!s||!s.phone) return;
+selectPhone(s.phone);
+if(!selected) return;
+if(s.style&&STYLE_LABELS[s.style]){style=s.style;document.querySelectorAll("#gen-styles .style-btn").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-style")===style);});}
+if(s.ram)ramSel=s.ram;
+if(s.refresh)refreshSel=s.refresh;
+if(s.fingers)fingerSel=s.fingers;
+markOpts();
+generate();
+$("gen-saved").textContent="✓ Welcome back! Your saved settings for "+selected.name+" are loaded below.";
+}catch(e){}
 }
 function fallbackCopy(text,done){
 var ta=document.createElement("textarea");
@@ -1577,7 +1640,14 @@ if(!wasOpen){item.classList.add("open");b.querySelector(".pm").textContent="\u22
 markOpts();
 $("gen-generate").addEventListener("click",generate);
 $("gen-copy").addEventListener("click",copyText);
+$("gen-detect").addEventListener("click",detectPhone);
+$("gen-share").addEventListener("click",function(){
+var text=shareText();
+if(navigator.share){navigator.share({title:"My Free Fire Sensitivity — MUNNA OFFICIAL",text:text}).catch(function(){});}
+else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);$("gen-saved").textContent="✓ Settings copied — paste them anywhere to share.";}
+});
 renderPicker();
+restoreSaved();
 })();
 </script>
 <script>(function(){var els=document.querySelectorAll('main section,main .card,main .panel,main .note,main .pf,main .post,main .gig,main .tier');if(!els.length)return;var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=((i%3)*70)+'ms';});if(reduce||!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.06});els.forEach(function(el){io.observe(el);});})();</script>
